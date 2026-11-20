@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>頭城農場・圈叉不為難｜法鼓山文山分會 2026 勸募聯誼</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    input {
+      user-select: text;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    /* 溫暖馬卡龍自然綠、暖陽黃、山林藍動態漸層背景 */
+    .farm-bg {
+      background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 38%, #fef9c3 72%, #ffedd5 100%);
+      background-size: 200% 200%;
+      animation: gradientFlow 16s ease infinite;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 飄浮動畫（雲朵、老鷹、螢火蟲） */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(3deg); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes fireflyGlow {
+      0%, 100% { opacity: 0.25; transform: scale(0.85) translate(0, 0); }
+      50% { opacity: 0.95; transform: scale(1.25) translate(12px, -16px); }
+    }
+    .firefly {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fef08a 10%, #eab308 60%, transparent 100%);
+      box-shadow: 0 0 14px 4px rgba(250, 204, 21, 0.7);
+      pointer-events: none;
+      animation: fireflyGlow 4s ease-in-out infinite;
+    }
+
+    /* 印章彈出動畫 */
+    @keyframes stampPop {
+      0% { transform: scale(2.6) rotate(-18deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(4deg); opacity: 1; }
+      85% { transform: scale(1.05) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-stamp {
+      animation: stampPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 卡片進場動畫 */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-in {
+      animation: slideUpFade 0.4s ease-out forwards;
+    }
+
+    /* 超巨幅圈叉印章彈出動畫與立體發光 */
+    @keyframes megaStampPop {
+      0% { transform: scale(2.8) rotate(-20deg); opacity: 0; }
+      60% { transform: scale(0.9) rotate(4deg); opacity: 1; }
+      82% { transform: scale(1.06) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-mega-stamp {
+      animation: megaStampPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .mega-ox-symbol {
+      width: clamp(11.5rem, 27vh, 18.5rem);
+      height: clamp(11.5rem, 27vh, 18.5rem);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .glow-circle {
+      filter:
+        drop-shadow(0 9px 0 #064e3b)
+        drop-shadow(0 20px 30px rgba(16, 185, 129, 0.48));
+    }
+    .glow-cross {
+      filter:
+        drop-shadow(0 9px 0 #881337)
+        drop-shadow(0 20px 30px rgba(244, 63, 94, 0.48));
+    }
+
+    /* 倒數脈衝 */
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .animate-beat {
+      animation: pulseBeat 0.6s ease-in-out infinite;
+    }
+
+    /* 金色閃耀邊框 */
+    .gold-glow {
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.45), inset 0 0 16px rgba(254, 240, 138, 0.5);
+    }
+
+    /* 自訂捲動條（僅用於題庫總覽彈窗） */
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(22, 163, 74, 0.4);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="farm-bg text-slate-800 relative">
+
+  <!-- 全螢幕彩帶禮花畫布 -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <!-- 提示訊息框（取代 alert） -->
+  <div id="toast-box" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white font-black text-lg md:text-xl px-6 py-3 rounded-full shadow-2xl border-2 border-white animate-bounce">
+    提示訊息
+  </div>
+
+  <!-- 背景裝飾層：遠山、稻浪、太陽、老鷹剪影、螢火蟲微光 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <!-- 暖陽 -->
+    <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-gradient-to-br from-amber-200 to-orange-300 opacity-60 blur-xl"></div>
+    <!-- 雲朵 -->
+    <svg class="absolute top-6 left-10 w-36 h-20 text-white/75 animate-float-slow" viewBox="0 0 200 100" fill="currentColor">
+      <path d="M45,80 L155,80 C175,80 185,65 185,50 C185,35 170,22 152,25 C145,10 128,2 110,5 C95,8 82,18 78,32 C68,28 55,30 46,38 C32,42 22,55 25,68 C28,76 36,80 45,80 Z"/>
+    </svg>
+    <!-- 翱翔老鷹剪影點綴 -->
+    <svg class="absolute top-16 right-40 w-24 h-12 text-amber-900/20 animate-float-slow" style="animation-delay: 1.5s;" viewBox="0 0 120 50" fill="currentColor">
+      <path d="M5,25 Q30,2 60,22 Q90,2 115,25 Q88,16 60,30 Q32,16 5,25 Z"/>
+    </svg>
+
+    <!-- 螢火蟲微光粒子 -->
+    <div id="fireflies-container" class="absolute inset-0"></div>
+
+    <!-- 底部宜蘭山巒與金黃稻田剪影 -->
+    <svg class="absolute bottom-0 left-0 w-full h-36 md:h-44" preserveAspectRatio="none" viewBox="0 0 1440 220">
+      <path d="M0,150 Q240,60 520,130 T1040,110 T1440,140 L1440,220 L0,220 Z" fill="#86efac" opacity="0.45"/>
+      <!-- 龜山島小剪影 -->
+      <path d="M1180,122 Q1225,85 1265,112 Q1295,102 1320,124 Z" fill="#4ade80" opacity="0.45"/>
+      <path d="M0,165 Q360,115 760,160 T1440,145 L1440,220 L0,220 Z" fill="#4ade80" opacity="0.5"/>
+      <path d="M0,185 Q420,155 880,188 T1440,175 L1440,220 L0,220 Z" fill="#fde047" opacity="0.65"/>
+    </svg>
+  </div>
+
+  <!-- 主容器：嚴格 100vw x 100vh 無捲動佈局 -->
+  <main id="app-root" class="relative z-10 w-screen h-screen flex flex-col justify-between p-4 md:p-6 lg:p-8 overflow-hidden">
+
+    <!-- ==================== 1. 遊戲大廳（Lobby Screen） ==================== -->
+    <section id="screen-lobby" class="w-full h-full flex flex-col justify-between items-center text-center animate-card-in">
+      <!-- 頂部單位與音效按鈕 -->
+      <div class="w-full flex justify-between items-center">
+        <div class="inline-flex items-center gap-2 bg-white/85 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-emerald-200">
+          <span class="text-xl">🪷</span>
+          <span class="text-sm md:text-base lg:text-lg font-black text-emerald-800 tracking-wide">法鼓山文山分會 2026 勸募聯誼</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openOverviewModal()" class="bg-white/85 hover:bg-white text-slate-700 font-bold px-4 py-2 rounded-full shadow-sm border border-slate-200 text-sm md:text-base transition transform active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <span>📋</span><span>題庫總覽</span>
+          </button>
+          <button type="button" onclick="toggleSound()" class="sound-toggle-btn bg-white/85 hover:bg-white text-emerald-800 font-bold px-4 py-2 rounded-full shadow-sm border border-emerald-200 text-sm md:text-base transition transform active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <span class="sound-icon">🔊</span><span class="sound-label">音效開啟</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 中央主標題與插畫徽章 -->
+      <div class="flex flex-col items-center justify-center my-auto max-w-6xl w-full gap-4 md:gap-6">
+        <!-- 三生一體與文山聯誼小徽章 -->
+        <div class="flex flex-wrap justify-center items-center gap-2 md:gap-3">
+          <span class="px-4 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 font-extrabold text-sm md:text-base shadow-sm">🌾 生產</span>
+          <span class="px-4 py-1.5 rounded-full bg-orange-100 border border-orange-300 text-orange-800 font-extrabold text-sm md:text-base shadow-sm">🏡 生活</span>
+          <span class="px-4 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 font-extrabold text-sm md:text-base shadow-sm">🦅 生態</span>
+          <span class="px-4 py-1.5 rounded-full bg-sky-100 border border-sky-300 text-sky-800 font-extrabold text-sm md:text-base shadow-sm">🪷 心靈環保</span>
+        </div>
+
+        <!-- 主標題 -->
+        <div class="space-y-2">
+          <h1 class="text-4xl sm:text-6xl md:text-7xl lg:text-[5.2rem] font-black tracking-tight text-emerald-950 drop-shadow-sm leading-tight">
+            🌿 頭城農場・圈叉不為難 🌾
+          </h1>
+        </div>
+
+        <!-- 規則說明卡片（加大四個說明框，讓說明文字單行不換行） -->
+        <div class="w-full max-w-6xl bg-white/90 backdrop-blur-md rounded-3xl p-5 md:p-7 shadow-xl border-2 border-emerald-200/90">
+          <div class="flex items-center justify-center gap-2 mb-4">
+            <span class="text-2xl">📢</span>
+            <h2 class="text-xl md:text-2xl font-black text-emerald-900">挑戰規則說明（前 9 題圈叉淘汰・第 10 題終極填空決戰）</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 text-left">
+            <div class="flex items-center gap-3.5 bg-emerald-50/90 px-5 py-4 md:px-6 md:py-5 rounded-2xl border-2 border-emerald-200 shadow-sm">
+              <span class="flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full bg-emerald-600 text-white font-black text-lg md:text-xl flex items-center justify-center">1</span>
+              <p class="lg:whitespace-nowrap text-base md:text-lg xl:text-xl font-bold text-slate-800">全體起立，準備好你的雙手！</p>
+            </div>
+
+            <div class="flex items-center gap-3.5 bg-sky-50/90 px-5 py-4 md:px-6 md:py-5 rounded-2xl border-2 border-sky-200 shadow-sm">
+              <span class="flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full bg-sky-600 text-white font-black text-lg md:text-xl flex items-center justify-center">2</span>
+              <p class="lg:whitespace-nowrap text-base md:text-lg xl:text-xl font-bold text-slate-800">倒數結束後，雙手比出 <span class="text-rose-600 font-black">⭕（圈）</span> 或 <span class="text-blue-600 font-black">❌（叉）</span></p>
+            </div>
+
+            <div class="flex items-center gap-3.5 bg-amber-50/90 px-5 py-4 md:px-6 md:py-5 rounded-2xl border-2 border-amber-200 shadow-sm">
+              <span class="flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full bg-amber-500 text-white font-black text-lg md:text-xl flex items-center justify-center">3</span>
+              <p class="lg:whitespace-nowrap text-base md:text-lg xl:text-xl font-bold text-slate-800"><span class="text-emerald-700 font-black">答對</span>歡呼繼續站立；<span class="text-orange-700 font-black">答錯</span>微笑請坐下加油！</p>
+            </div>
+
+            <div class="flex items-center gap-3.5 bg-purple-50/90 px-5 py-4 md:px-6 md:py-5 rounded-2xl border-2 border-purple-200 shadow-sm">
+              <span class="flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full bg-purple-600 text-white font-black text-lg md:text-xl flex items-center justify-center">4</span>
+              <p class="lg:whitespace-nowrap text-base md:text-lg xl:text-xl font-bold text-slate-800">第 10 題<span class="text-purple-700 font-black">終極填空神預測</span>，最接近者奪冠！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部開始按鈕 -->
+      <div class="pb-1 md:pb-2 relative z-20">
+        <button id="btn-start-game" type="button" onclick="startGame()" class="group relative inline-flex items-center gap-3 bg-gradient-to-r from-emerald-600 via-green-500 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-2xl md:text-3xl lg:text-4xl px-10 md:px-14 py-4 md:py-5 rounded-full shadow-2xl shadow-emerald-600/30 border-4 border-white transition-all duration-200 transform hover:scale-105 active:scale-95 cursor-pointer">
+          <span>🚀 開始挑戰（第 1 題）</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 第 1～9 題作答畫面（Question Screen） ==================== -->
+    <section id="screen-question" class="hidden w-full h-full flex flex-col justify-between items-center">
+      <!-- 頂部狀態列 -->
+      <header class="w-full flex flex-wrap justify-between items-center gap-2 bg-white/85 backdrop-blur-md px-4 md:px-6 py-2.5 md:py-3 rounded-2xl shadow-md border border-emerald-200">
+        <!-- 左側：關卡進度與難度星級 -->
+        <div class="flex items-center gap-3 md:gap-4">
+          <div class="bg-emerald-700 text-white font-black text-lg md:text-2xl px-4 py-1.5 rounded-xl shadow-sm">
+            第 <span id="q-number" class="text-amber-300 text-2xl md:text-3xl">1</span> / 10 題
+          </div>
+          <div class="flex flex-col">
+            <span id="q-level-label" class="text-xs md:text-sm font-bold text-slate-500">初階入門</span>
+            <span id="q-stars" class="text-amber-500 text-base md:text-xl tracking-wider leading-none">★☆☆☆☆</span>
+          </div>
+        </div>
+
+        <!-- 中間：主題小標徽章 -->
+        <div id="q-tag" class="bg-amber-100 border-2 border-amber-300 text-amber-900 font-black text-lg md:text-2xl px-5 py-1 rounded-full shadow-sm">
+          第 1 題【農場開荒傳奇】
+        </div>
+
+        <!-- 右側：控制按鈕 -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleSound()" class="sound-toggle-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-sm md:text-base transition flex items-center gap-1 cursor-pointer">
+            <span class="sound-icon">🔊</span><span class="hidden sm:inline sound-label">音效</span>
+          </button>
+          <button type="button" onclick="returnToLobby()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-3.5 py-2 rounded-xl text-sm md:text-base transition flex items-center gap-1 cursor-pointer">
+            <span>🏠</span><span>返回大廳</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 中央題目主卡片 -->
+      <div id="question-card" class="w-full max-w-6xl flex-1 my-3 md:my-4 bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-emerald-300/80 p-5 md:p-8 lg:p-10 flex flex-col justify-between items-center relative overflow-hidden">
+        <!-- 題目情境 SVG 插畫與提示 -->
+        <div class="w-full flex items-center justify-between">
+          <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 px-4 py-1.5 rounded-full font-extrabold text-base md:text-lg border border-emerald-200">
+            <span>🙌 請全體站立者準備用雙手比出：</span>
+            <span class="text-rose-600">⭕ 圈</span>
+            <span>或</span>
+            <span class="text-blue-600">❌ 叉</span>
+          </div>
+
+          <!-- 動態主題插畫容器 -->
+          <div id="q-illustration" class="w-16 h-16 md:w-20 md:h-20 flex items-center justify-center bg-amber-50 rounded-2xl border-2 border-amber-200 shadow-inner">
+            <!-- JS 動態注入 SVG -->
+          </div>
+        </div>
+
+        <!-- 超大題目文字區（靠左對齊以提升大螢幕閱讀流暢度） -->
+        <div class="w-full my-auto py-2 px-2 md:px-6 text-left flex items-center justify-start">
+          <p id="q-text" class="w-full text-left text-2xl sm:text-3xl md:text-4xl lg:text-[2.7rem] font-black text-slate-900 leading-snug md:leading-relaxed tracking-wide">
+            題目載入中...
+          </p>
+        </div>
+
+        <!-- 倒數計時視覺橫幅（單行鎖定不換行） -->
+        <div id="countdown-banner" class="w-full max-w-4xl h-12 md:h-14 px-5 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center transition-all overflow-hidden">
+          <span id="countdown-status" class="whitespace-nowrap text-[clamp(0.9rem,1.45vw,1.35rem)] font-extrabold text-slate-600 tracking-wide">
+            💡 主持人唸完題目後，可按下方「倒數 5 秒」或直接「揭曉答案」
+          </span>
+        </div>
+      </div>
+
+      <!-- 底部主持人控制區 -->
+      <footer class="w-full max-w-5xl flex flex-wrap justify-center items-center gap-4 md:gap-8 pb-1">
+        <!-- 倒數 5 秒按鈕 -->
+        <button id="btn-countdown" type="button" onclick="startCountdown()" class="flex-1 min-w-[220px] max-w-xs bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-black text-xl md:text-2xl py-3.5 md:py-4 px-6 rounded-2xl shadow-lg border-2 border-white transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+          <span>⏱️</span>
+          <span id="btn-countdown-text">倒數 5 秒作答</span>
+        </button>
+
+        <!-- 揭曉答案大按鈕 -->
+        <button id="btn-reveal" type="button" onclick="revealAnswer()" class="flex-[1.4] min-w-[260px] max-w-md bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-2xl md:text-3xl py-3.5 md:py-4 px-8 rounded-2xl shadow-xl shadow-emerald-700/25 border-2 border-white transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+          <span>✨ 揭曉答案！</span>
+          <span class="text-xs md:text-sm font-bold bg-white/20 px-2.5 py-1 rounded-lg">空白鍵 Space</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ==================== 3. 第 1～9 題答案揭曉與慶祝／淘汰回饋畫面（Answer Screen） ==================== -->
+    <section id="screen-answer" class="hidden w-full h-full flex flex-col justify-between items-center">
+      <!-- 頂部精簡狀態列 -->
+      <header class="w-full flex justify-between items-center bg-white/85 backdrop-blur-md px-5 py-2 rounded-2xl shadow-sm border border-emerald-200">
+        <div class="flex items-center gap-3">
+          <span id="ans-q-badge" class="bg-emerald-700 text-white font-black text-base md:text-xl px-4 py-1 rounded-xl">第 1 / 10 題 解答</span>
+          <span id="ans-q-tag" class="text-amber-900 font-extrabold text-base md:text-xl">【三生有幸遇見你】</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleSound()" class="sound-toggle-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-1.5 rounded-xl text-sm md:text-base transition flex items-center gap-1 cursor-pointer">
+            <span class="sound-icon">🔊</span><span class="hidden sm:inline sound-label">音效</span>
+          </button>
+          <button type="button" onclick="returnToLobby()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-3.5 py-1.5 rounded-xl text-sm md:text-base transition cursor-pointer">
+            🏠 大廳
+          </button>
+        </div>
+      </header>
+
+      <!-- 中央解答主舞台：左右分列雙欄布局 + 底部站立/坐下提示膠囊 -->
+      <div class="w-full max-w-6xl flex-1 my-2 md:my-3 flex flex-col justify-between gap-2.5 overflow-hidden">
+
+        <!-- 上半左右分列雙欄：左側巨幅圈/叉符號舞台，右側真相大白小百科 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-4 flex-1 min-h-0">
+          <!-- 左側（5欄）：凸顯厚實圈／叉符號區 -->
+          <div id="answer-stamp-box" class="lg:col-span-5 bg-white/95 rounded-3xl shadow-2xl border-4 border-emerald-400 p-4 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <span class="text-sm md:text-base font-black tracking-widest text-slate-400 uppercase mb-1">本題正確答案</span>
+            <div id="answer-symbol" class="mega-ox-symbol glow-circle animate-mega-stamp select-none">
+              <svg viewBox="0 0 200 200" class="w-full h-full" aria-hidden="true">
+                <circle cx="100" cy="100" r="72" fill="none" stroke="#059669" stroke-width="36"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 右側（7欄）：真相大白・農場小百科說明區 -->
+          <div class="lg:col-span-7 bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-7 shadow-xl border-4 border-amber-300 flex flex-col justify-center gap-3.5 overflow-hidden">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-xl md:text-2xl">📖</span>
+              <span class="text-base md:text-lg font-black text-amber-900 bg-amber-100 px-3.5 py-1 rounded-full">真相大白・農場小百科</span>
+            </div>
+            <p id="answer-explanation" class="text-xl sm:text-2xl md:text-[1.65rem] font-extrabold text-slate-800 leading-[1.85] md:leading-[1.9] tracking-wide">
+              解析內容載入中...
+            </p>
+          </div>
+        </div>
+
+        <!-- 下半：簡潔並排提示膠囊（答對繼續站著 / 答錯微笑坐下） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-gradient-to-r from-emerald-600 to-green-500 text-white rounded-2xl px-4 py-2.5 shadow-md border-2 border-amber-300 flex items-center justify-center gap-2">
+            <span class="text-xl md:text-2xl">🎉</span>
+            <span class="whitespace-nowrap text-base sm:text-lg md:text-xl font-black tracking-wide">
+              答對請繼續站著！✨
+            </span>
+          </div>
+
+          <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-2xl px-4 py-2.5 shadow-md border-2 border-white flex items-center justify-center gap-2">
+            <span class="text-xl md:text-2xl">😊</span>
+            <span class="whitespace-nowrap text-base sm:text-lg md:text-xl font-black tracking-wide">
+              答錯請微笑坐下加油！👏
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部前往下一題按鈕 -->
+      <footer class="w-full max-w-4xl flex justify-center pb-0.5">
+        <button id="btn-next-question" type="button" onclick="nextQuestion()" class="w-full max-w-xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-black text-xl md:text-2xl py-3 md:py-3.5 px-8 rounded-full shadow-xl border-4 border-white transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+          <span id="btn-next-text">前往第 2 題 ➔</span>
+          <span class="text-xs md:text-sm font-bold bg-white/20 px-2.5 py-0.5 rounded-lg">方向鍵 →</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ==================== 4. 第 10 題：終極填空決勝畫面（Final Fill-in-the-Blank Screen） ==================== -->
+    <section id="screen-final-q10" class="hidden w-full h-full flex flex-col justify-between items-center">
+      <!-- 頂部金色狀態列 -->
+      <header class="w-full flex flex-wrap justify-between items-center gap-2 bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-600 text-white px-5 py-2.5 rounded-2xl shadow-md border-2 border-amber-200">
+        <div class="flex items-center gap-3">
+          <span class="bg-white text-amber-800 font-black text-lg md:text-xl px-4 py-1 rounded-xl shadow-sm">第 10 / 10 題</span>
+          <span class="font-black text-lg md:text-2xl tracking-wide drop-shadow-sm">【終極填空・緣聚頭城神預測】</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleSound()" class="sound-toggle-btn bg-white/20 hover:bg-white/30 text-white font-bold px-3.5 py-1.5 rounded-xl text-sm md:text-base transition flex items-center gap-1 cursor-pointer">
+            <span class="sound-icon">🔊</span><span class="hidden sm:inline sound-label">音效</span>
+          </button>
+          <button type="button" onclick="returnToLobby()" class="bg-white/20 hover:bg-white/30 text-white font-bold px-3.5 py-1.5 rounded-xl text-sm md:text-base transition cursor-pointer">
+            🏠 大廳
+          </button>
+        </div>
+      </header>
+
+      <!-- 中央終極填空決戰主體（極簡單一超大輸入框） -->
+      <div class="w-full max-w-5xl flex-1 my-3 md:my-4 bg-white/95 backdrop-blur-md rounded-3xl border-4 border-amber-400 gold-glow p-6 md:p-10 flex flex-col justify-between items-center text-center">
+        
+        <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 px-5 py-1.5 rounded-full font-black text-base md:text-lg border border-amber-300">
+          <span>👑 決勝關鍵題・請場上站立菩薩輪流喊出預測數字，最接近者奪冠！</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-[2.6rem] font-black text-slate-900 leading-snug">
+          請問法鼓山文山分會本次「<span class="text-emerald-700">2026 年勸募聯誼</span>」<br class="hidden sm:inline"/>實際參加的總人數共有多少人？
+        </h2>
+
+        <!-- 單一超大中央輸入框區 -->
+        <div class="w-full max-w-2xl bg-emerald-50/90 border-2 border-emerald-300 rounded-3xl p-5 md:p-6 shadow-inner flex flex-col items-center gap-3">
+          <div class="w-full flex items-center justify-between px-1">
+            <span class="text-sm md:text-base font-black text-emerald-900">💻 控場人員請輸入今日實際總人數：</span>
+            <button type="button" onclick="toggleActualVisibility()" class="text-xs md:text-sm font-bold bg-emerald-200 hover:bg-emerald-300 text-emerald-950 px-3 py-1 rounded-full transition cursor-pointer">
+              <span id="toggle-vis-text">👁️ 隱藏數字防暴雷</span>
+            </button>
+          </div>
+
+          <div class="w-full flex items-center justify-center gap-3">
+            <input id="input-actual-count" type="number" min="1" max="9999" placeholder="請輸入人數"
+              class="w-64 sm:w-80 text-center text-4xl sm:text-5xl md:text-6xl font-black text-emerald-950 bg-white border-4 border-emerald-500 focus:border-amber-500 focus:outline-none rounded-2xl py-3 px-4 shadow-md" />
+            <span class="text-3xl sm:text-4xl md:text-5xl font-black text-emerald-900">人</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部揭曉最終大獎按鈕 -->
+      <footer class="w-full max-w-4xl flex justify-center pb-1">
+        <button type="button" onclick="revealFinalQ10()" class="w-full max-w-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-black text-2xl md:text-3xl py-3.5 md:py-4 px-8 rounded-full shadow-2xl border-4 border-white transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+          <span>🎊 全場歡呼・揭曉最終人數與冠軍！ 👑</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ==================== 5. 最終頒獎台／歡樂大結局畫面（Victory Screen） ==================== -->
+    <section id="screen-victory" class="hidden w-full h-full flex flex-col justify-between items-center text-center animate-card-in">
+      <!-- 頂部欄 -->
+      <div class="w-full flex justify-between items-center">
+        <div class="inline-flex items-center gap-2 bg-white/85 px-4 py-2 rounded-full shadow-sm border border-amber-300">
+          <span class="text-xl">🏆</span>
+          <span class="text-base md:text-lg font-black text-amber-900">法鼓山文山分會 2026 勸募聯誼・圓滿通關</span>
+        </div>
+        <button type="button" onclick="toggleSound()" class="sound-toggle-btn bg-white/85 hover:bg-white text-emerald-800 font-bold px-4 py-2 rounded-full shadow-sm border border-emerald-200 text-sm md:text-base transition flex items-center gap-1.5 cursor-pointer">
+          <span class="sound-icon">🔊</span><span class="sound-label">音效開啟</span>
+        </button>
+      </div>
+
+      <!-- 中央榮耀榜與最終答案卡片（聚焦實際人數與結果） -->
+      <div class="my-auto max-w-4xl w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-amber-400 gold-glow flex flex-col items-center gap-4 md:gap-5">
+        <div class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white rounded-3xl p-5 md:p-6 shadow-lg border-2 border-amber-300">
+          <div class="text-lg md:text-2xl font-extrabold text-emerald-100">
+            2026 年勸募聯誼實際參加人數
+          </div>
+          <div id="victory-actual-number" class="animate-mega-stamp text-6xl sm:text-7xl md:text-8xl font-black text-amber-300 drop-shadow-md my-2">
+            120 人
+          </div>
+        </div>
+
+        <div id="victory-winner-text" class="w-full bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-xl sm:text-2xl md:text-3xl font-black text-emerald-950">
+          🎉 猜測最接近實際人數者獲勝！👑
+        </div>
+      </div>
+
+      <!-- 底部功能按鈕 -->
+      <div class="flex flex-wrap justify-center items-center gap-4 pb-1">
+        <button type="button" onclick="backToFinalQ10()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-lg md:text-xl px-6 py-3 rounded-full shadow-md border-2 border-amber-300 transition transform hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
+          <span>✏️</span><span>修改人數</span>
+        </button>
+
+        <button type="button" onclick="openOverviewModal()" class="bg-white hover:bg-slate-50 text-emerald-900 font-black text-lg md:text-xl px-6 py-3 rounded-full shadow-md border-2 border-emerald-300 transition transform hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
+          <span>📚</span><span>查看完整 10 題題庫</span>
+        </button>
+
+        <button type="button" onclick="resetAndReturnLobby()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-lg md:text-xl px-7 py-3 rounded-full shadow-lg border-2 border-white transition transform hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
+          <span>🔄</span><span>回到遊戲大廳</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 題庫總覽彈窗（Modal） ==================== -->
+  <div id="modal-overview" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border-2 border-emerald-300 overflow-hidden animate-card-in">
+      <div class="px-6 py-4 bg-emerald-700 text-white flex justify-between items-center">
+        <h3 class="text-xl md:text-2xl font-black flex items-center gap-2">
+          <span>📋</span><span>頭城農場・圈叉不為難 完整 10 題題庫</span>
+        </h3>
+        <button type="button" onclick="closeOverviewModal()" class="bg-white/20 hover:bg-white/30 text-white font-black w-10 h-10 rounded-full text-xl flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div id="overview-list" class="p-5 overflow-y-auto custom-scroll space-y-3 flex-1 bg-slate-50">
+        <!-- JS 動態生成 10 題列表 -->
+      </div>
+      <div class="px-6 py-3 bg-white border-t border-slate-200 flex justify-between items-center">
+        <span class="text-sm font-bold text-slate-500">💡 提示：點擊任一題目卡片可直接跳轉至該題</span>
+        <button type="button" onclick="closeOverviewModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-2 rounded-xl text-lg transition cursor-pointer">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 完整 10 題題庫資料 ====================
+    const QUESTIONS = [
+      {
+        id: 1,
+        type: 'ox',
+        stars: "★☆☆☆☆",
+        level: "暖身送分題",
+        tag: "【三生有幸遇見你】",
+        question: "頭城農場主打「生產、生活、生態」三生一體，創辦人卓媽媽希望遊客來這裡就像回到「阿嬤的家」一樣熱鬧自在——放心，阿嬤不會逼你寫寒假作業！",
+        answer: true, // ⭕
+        explanation: "沒錯！卓陳明女士（卓媽媽）把兒時純樸記憶變成現實，用「三生一體」款待大家，來到這裡只管開心體驗、豐收自在！",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><circle cx="32" cy="20" r="11" fill="#fde047" opacity="0.85"/><circle cx="22" cy="38" r="11" fill="#fdba74" opacity="0.85"/><circle cx="42" cy="38" r="11" fill="#86efac" opacity="0.85"/></svg>`
+      },
+      {
+        id: 2,
+        type: 'ox',
+        stars: "★☆☆☆☆",
+        level: "入園小常識",
+        tag: "【說走就走行不通？】",
+        question: "如果有人路過頭城農場突然腳癢想散步，衝到櫃檯掏出 100 元大喊「老闆我要買門票進去拍網美照」，櫃檯人員會立刻熱情收錢放行。",
+        answer: false, // ❌
+        explanation: "別掏 100 元啦！頭城農場採專案套裝預約制（一日遊、二日遊或團體體驗），不賣單純散步門票，像我們文山分會這樣團體預約最內行！",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><rect x="10" y="18" width="44" height="28" rx="6" fill="#fef08a" stroke="#d97706" stroke-width="3"/><circle cx="32" cy="32" r="7" fill="#f59e0b"/><path d="M16 14 L48 50" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 3,
+        type: 'ox',
+        stars: "★★☆☆☆",
+        level: "農村體驗趣",
+        tag: "【君子動口也動手】",
+        question: "園區的水稻文化區有明確規定，遊客只能雙手背後面、站在十公尺外遠遠拍照，誰敢偷摸打穀機或下田插秧就會被請去罰站。",
+        answer: false, // ❌
+        explanation: "恰恰相反！水稻文化區最怕你不玩！現場備有體驗插秧區、風穀機、打穀機與傳統石磨，就是要讓大家捲起褲管親身體驗農夫樂趣！",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><path d="M12 48 H52" stroke="#854d0e" stroke-width="4" stroke-linecap="round"/><path d="M22 48 Q20 30 14 22 M22 48 Q24 28 28 20 M42 48 Q40 30 34 22 M42 48 Q44 28 48 20" stroke="#16a34a" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 4,
+        type: 'ox',
+        stars: "★★☆☆☆",
+        level: "農場歷史通",
+        tag: "【農場開荒傳奇】",
+        question: "這座讓我們走到腳有點痠的頭城休閒農場，佔地足足有約 120 公頃，是由創辦人卓陳明女士在 1979 年開始白手起家打造的。",
+        answer: true, // ⭕
+        explanation: "完全正確！自 1979 年起，卓陳明女士一草一木開墾出這片廣達 120 公頃的山林樂園，成為台灣環境教育與休閒農業的典範！",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><polygon points="32,12 16,36 48,36" fill="#15803d"/><polygon points="32,24 12,48 52,48" fill="#22c55e"/><rect x="29" y="48" width="6" height="8" fill="#78350f"/></svg>`
+      },
+      {
+        id: 5,
+        type: 'ox',
+        stars: "★★★☆☆",
+        level: "在地文史通",
+        tag: "【頭城的前世今生】",
+        question: "宜蘭「頭城」在清代剛開墾時，因為是漢人進入蘭陽平原的第一座防禦據點，舊地名曾霸氣地叫做「頭圍」——聽起來就像把整個宜蘭先圈起來一樣！",
+        answer: true, // ⭕
+        explanation: "答對啦！「頭圍」就是頭城的老名字，意指「第一個開墾的圍堡」，享有「開蘭第一城」的美譽，是不是既霸氣又好記呢？",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><path d="M12 46 V24 L20 24 V28 L28 28 V24 L36 24 V28 L44 28 V24 L52 24 V46 Z" fill="#d97706"/><rect x="26" y="34" width="12" height="12" rx="6" fill="#78350f"/></svg>`
+      },
+      {
+        id: 6,
+        type: 'ox',
+        stars: "★★★☆☆",
+        level: "場勘真假話",
+        tag: "【場勘隊的空中奇遇】",
+        question: "文山分會場勘成員分享探路見聞時說，那天農場天空一片蔚藍、陽光燦爛，還看見老鷹在空中悠閒盤旋，簡直比拍旅遊廣告還浪漫！",
+        answer: false, // ❌
+        explanation: "反轉揭曉！其實場勘當天下著雨，根本不是天空蔚藍的大晴天——不過看見老鷹在空中盤旋可是千真萬確的驚喜奇遇喔，大家有沒有被晴朗的描述騙到呢？",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><path d="M6 30 Q20 12 32 28 Q44 12 58 30 Q44 24 32 36 Q20 24 6 30 Z" fill="#92400e"/><circle cx="32" cy="25" r="3" fill="#f59e0b"/></svg>`
+      },
+      {
+        id: 7,
+        type: 'ox',
+        stars: "★★★★☆",
+        level: "循環農業通",
+        tag: "【廚餘與菇包的華麗轉身】",
+        question: "頭城農場超會「變廢為寶」：他們把廚餘放進蚯蚓箱請蚯蚓大軍吃光光變成肥沃土壤，還跟菇農要來廢棄菇包，鋪出讓螢火蟲開派對的夢幻棲地！",
+        answer: true, // ⭕
+        explanation: "太厲害了這題也難不倒你！農場利用廚餘養蚯蚓製造微生物好土，再用廢棄菇包改善土質復育螢火蟲，堪稱循環農業的魔法師！",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><circle cx="32" cy="34" r="14" fill="#fef08a"/><circle cx="32" cy="34" r="8" fill="#eab308"/><ellipse cx="32" cy="22" rx="6" ry="5" fill="#334155"/><path d="M22 26 Q14 18 24 22 M42 26 Q50 18 40 22" stroke="#64748b" stroke-width="2.5" fill="none"/></svg>`
+      },
+      {
+        id: 8,
+        type: 'ox',
+        stars: "★★★★☆",
+        level: "生態保育通",
+        tag: "【瀕危花卉的野地復生】",
+        question: "頭城農場聯手日明光環保永續基金會與林保署宜蘭分署，在園區水稻田梗旁成功復育了過去常見、如今卻瀕臨絕種的本土美花「葦草蘭」。",
+        answer: false, // ❌
+        explanation: "眼睛夠利才不會中招！合作單位是「日月光環保永續基金會」搭配林保署宜蘭分署，題目偷換成「日明光」啦，一起在水稻田梗旁復育瀕危的「葦草蘭」！",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><path d="M32 50 V28" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="22" r="6" fill="#f472b6"/><circle cx="24" cy="26" r="5" fill="#f9a8d4"/><circle cx="40" cy="26" r="5" fill="#f9a8d4"/><circle cx="32" cy="22" r="2.5" fill="#fef08a"/></svg>`
+      },
+      {
+        id: 9,
+        type: 'ox',
+        stars: "★★★★★",
+        level: "終極大考驗",
+        tag: "【昆蟲旅館的五星級秘密】",
+        question: "農場設置「昆蟲旅館」替獨居蜂等益蟲打造棲身小窩時，為了讓房客住得安心，館內會塞滿各種孔徑與天然植材，而且事先一定要用香茅精油來「除味消毒」。",
+        answer: false, // ❌
+        explanation: "沒錯，這題是叉！昆蟲旅館靠不同孔徑竹管、木塊與天然植材吸引獨居蜂等益蟲幫忙授粉與平衡生態，若噴灑香茅精油或殺蟲劑來「除味消毒」，益蟲可是會立刻退房甚至受害喔！",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><polygon points="32,12 12,28 52,28" fill="#b45309"/><rect x="16" y="28" width="32" height="22" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="2.5"/><circle cx="25" cy="36" r="3" fill="#78350f"/><circle cx="39" cy="36" r="3" fill="#78350f"/><circle cx="32" cy="43" r="3" fill="#78350f"/></svg>`
+      },
+      {
+        id: 10,
+        type: 'fill',
+        stars: "👑 終極決勝",
+        level: "終極神預測",
+        tag: "【緣聚頭城神預測】",
+        question: "請問法鼓山文山分會本次「2026 年勸募聯誼」實際參加的總人數共有多少人？",
+        answer: "現場揭曉",
+        explanation: "由控場人員輸入今日實際總人數並揭曉，場上猜測數字最接近者榮登本場「頭城農場・圈叉不為難」總冠軍！",
+        iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12"><path d="M14 44 L18 22 L32 32 L46 22 L50 44 Z" fill="#f59e0b"/><rect x="14" y="44" width="36" height="6" rx="2" fill="#d97706"/></svg>`
+      }
+    ];
+
+    // ==================== 全域狀態變數 ====================
+    let currentQuestionIndex = 0;
+    let countdownTimer = null;
+    let countdownRemaining = 5;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let actualInputHidden = false;
+
+    // ==================== Web Audio API 合成音效引擎（含防呆異常捕捉） ====================
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {
+        audioCtx = null;
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.15, delay = 0, gainVal = 0.25) {
+      if (!soundEnabled) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // 忽略瀏覽器音效權限錯誤，不影響遊戲進行
+      }
+    }
+
+    function playSound(name) {
+      if (!soundEnabled) return;
+      switch (name) {
+        case 'click':
+          playTone(660, 'sine', 0.08, 0, 0.18);
+          break;
+        case 'tick':
+          playTone(880, 'triangle', 0.1, 0, 0.22);
+          break;
+        case 'tickUrgent':
+          playTone(1174.66, 'triangle', 0.14, 0, 0.28);
+          break;
+        case 'timeUp':
+          playTone(523.25, 'square', 0.18, 0, 0.2);
+          playTone(392.00, 'square', 0.35, 0.18, 0.22);
+          break;
+        case 'revealO':
+          playTone(523.25, 'triangle', 0.18, 0.00, 0.28);
+          playTone(659.25, 'triangle', 0.18, 0.10, 0.28);
+          playTone(783.99, 'triangle', 0.20, 0.20, 0.28);
+          playTone(1046.50, 'triangle', 0.45, 0.30, 0.32);
+          break;
+        case 'revealX':
+          playTone(440.00, 'sawtooth', 0.18, 0.00, 0.16);
+          playTone(415.30, 'sawtooth', 0.18, 0.18, 0.16);
+          playTone(392.00, 'sawtooth', 0.18, 0.36, 0.16);
+          playTone(349.23, 'sawtooth', 0.42, 0.54, 0.18);
+          break;
+        case 'victory':
+          const notes = [
+            { f: 523.25, d: 0.15, t: 0.00 },
+            { f: 659.25, d: 0.15, t: 0.14 },
+            { f: 783.99, d: 0.15, t: 0.28 },
+            { f: 1046.50, d: 0.32, t: 0.42 },
+            { f: 783.99, d: 0.15, t: 0.76 },
+            { f: 1046.50, d: 0.65, t: 0.92 }
+          ];
+          notes.forEach(n => playTone(n.f, 'triangle', n.d, n.t, 0.32));
+          break;
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        ensureAudioContext();
+        playSound('click');
+      }
+      document.querySelectorAll('.sound-icon').forEach(el => {
+        el.textContent = soundEnabled ? '🔊' : '🔇';
+      });
+      document.querySelectorAll('.sound-label').forEach(el => {
+        el.textContent = soundEnabled ? '音效開啟' : '靜音模式';
+      });
+    }
+
+    // ==================== 提示訊息 Toast ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      box.style.display = 'block';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+        box.style.display = 'none';
+      }, 2800);
+    }
+
+    // ==================== 螢火蟲背景微光生成 ====================
+    function initFireflies() {
+      const container = document.getElementById('fireflies-container');
+      if (!container) return;
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'firefly';
+        const size = 6 + Math.random() * 8;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${5 + Math.random() * 90}%`;
+        dot.style.top = `${15 + Math.random() * 68}%`;
+        dot.style.animationDelay = `${(Math.random() * 4).toFixed(2)}s`;
+        dot.style.animationDuration = `${(3.5 + Math.random() * 2.5).toFixed(2)}s`;
+        container.appendChild(dot);
+      }
+    }
+
+    // ==================== 全螢幕彩帶禮花動畫 ====================
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      if (!confettiCanvas) return;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function launchConfetti(count = 130) {
+      if (!confettiCanvas || !confettiCtx) return;
+      const colors = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#eab308', '#ec4899', '#14b8a6'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * (confettiCanvas.height * 0.4),
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 5,
+          vy: 2.5 + Math.random() * 4.5,
+          angle: Math.random() * Math.PI * 2,
+          vAngle: (Math.random() - 0.5) * 0.18
+        });
+      }
+      if (!confettiAnimId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      if (!confettiCanvas || !confettiCtx) return;
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.angle += p.vAngle;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.angle);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(p => p.y < confettiCanvas.height + 30);
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    // ==================== 畫面切換核心（雙保險：classList + style.display） ====================
+    function showScreen(screenId) {
+      const screens = ['screen-lobby', 'screen-question', 'screen-answer', 'screen-final-q10', 'screen-victory'];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.style.display = 'none';
+        }
+      });
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.remove('hidden');
+        target.style.display = 'flex';
+        target.classList.remove('animate-card-in');
+        void target.offsetWidth;
+        target.classList.add('animate-card-in');
+      }
+    }
+
+    function stopCountdown() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+    }
+
+    // ==================== 遊戲流程控制 ====================
+    function startGame() {
+      playSound('click');
+      currentQuestionIndex = 0;
+      renderQuestion(currentQuestionIndex);
+    }
+
+    function renderQuestion(index) {
+      stopCountdown();
+      const q = QUESTIONS[index];
+      if (!q) return;
+
+      if (q.type === 'fill') {
+        showScreen('screen-final-q10');
+        setTimeout(() => {
+          const input = document.getElementById('input-actual-count');
+          if (input) input.focus();
+        }, 150);
+        return;
+      }
+
+      showScreen('screen-question');
+      document.getElementById('q-number').textContent = q.id;
+      document.getElementById('q-level-label').textContent = q.level;
+      document.getElementById('q-stars').textContent = q.stars;
+      document.getElementById('q-tag').textContent = `第 ${q.id} 題 ${q.tag}`;
+      document.getElementById('q-text').textContent = q.question;
+      document.getElementById('q-illustration').innerHTML = q.iconSvg;
+
+      resetCountdownUI();
+    }
+
+    function resetCountdownUI() {
+      countdownRemaining = 5;
+      const banner = document.getElementById('countdown-banner');
+      const status = document.getElementById('countdown-status');
+      const btnText = document.getElementById('btn-countdown-text');
+
+      banner.className = "w-full max-w-4xl h-12 md:h-14 px-5 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center transition-all overflow-hidden";
+      status.className = "whitespace-nowrap text-[clamp(0.9rem,1.45vw,1.35rem)] font-extrabold text-slate-600 tracking-wide";
+      status.textContent = "💡 主持人唸完題目後，可按下方「倒數 5 秒」或直接「揭曉答案」";
+      btnText.textContent = "倒數 5 秒作答";
+    }
+
+    function startCountdown() {
+      stopCountdown();
+      countdownRemaining = 5;
+      playSound('tick');
+
+      const banner = document.getElementById('countdown-banner');
+      const status = document.getElementById('countdown-status');
+      const btnText = document.getElementById('btn-countdown-text');
+
+      const updateBanner = (sec) => {
+        if (sec > 0) {
+          banner.className = sec <= 2
+            ? "w-full max-w-4xl h-12 md:h-14 px-5 rounded-2xl bg-rose-100 border-2 border-rose-400 flex items-center justify-center transition-all overflow-hidden animate-beat"
+            : "w-full max-w-4xl h-12 md:h-14 px-5 rounded-2xl bg-amber-100 border-2 border-amber-400 flex items-center justify-center transition-all overflow-hidden";
+          status.className = sec <= 2
+            ? "whitespace-nowrap text-[clamp(1rem,1.7vw,1.55rem)] font-black text-rose-700 tracking-wide"
+            : "whitespace-nowrap text-[clamp(1rem,1.7vw,1.55rem)] font-black text-amber-800 tracking-wide";
+          status.textContent = `⏳ 倒數 ${sec} 秒！請舉起雙手比出 ⭕ 或 ❌（不準偷看隔壁喔！）`;
+          btnText.textContent = `倒數中 (${sec}s)...`;
+        } else {
+          banner.className = "w-full max-w-4xl h-12 md:h-14 px-5 rounded-2xl bg-emerald-600 border-2 border-emerald-300 flex items-center justify-center transition-all overflow-hidden";
+          status.className = "whitespace-nowrap text-[clamp(1rem,1.7vw,1.55rem)] font-black text-white tracking-wide";
+          status.textContent = "🛑 時間到！雙手定格不準換動作，準備揭曉答案！";
+          btnText.textContent = "重新倒數 5 秒";
+        }
+      };
+
+      updateBanner(countdownRemaining);
+
+      countdownTimer = setInterval(() => {
+        countdownRemaining--;
+        if (countdownRemaining > 0) {
+          playSound(countdownRemaining <= 2 ? 'tickUrgent' : 'tick');
+          updateBanner(countdownRemaining);
+        } else {
+          stopCountdown();
+          playSound('timeUp');
+          updateBanner(0);
+        }
+      }, 1000);
+    }
+
+    function revealAnswer() {
+      stopCountdown();
+      const q = QUESTIONS[currentQuestionIndex];
+      if (!q || q.type !== 'ox') return;
+
+      showScreen('screen-answer');
+
+      document.getElementById('ans-q-badge').textContent = `第 ${q.id} / 10 題 解答`;
+      document.getElementById('ans-q-tag').textContent = q.tag;
+      document.getElementById('answer-explanation').textContent = q.explanation;
+
+      const stampBox = document.getElementById('answer-stamp-box');
+      const symbolEl = document.getElementById('answer-symbol');
+
+      symbolEl.classList.remove('animate-mega-stamp');
+      void symbolEl.offsetWidth;
+      symbolEl.classList.add('animate-mega-stamp');
+
+      if (q.answer === true) {
+        stampBox.className = "lg:col-span-5 bg-white/95 rounded-3xl shadow-2xl border-4 border-emerald-400 p-4 flex flex-col items-center justify-center text-center relative overflow-hidden";
+        symbolEl.className = "mega-ox-symbol glow-circle animate-mega-stamp select-none";
+        symbolEl.innerHTML = `
+          <svg viewBox="0 0 200 200" class="w-full h-full" aria-label="圈">
+            <circle cx="100" cy="100" r="72" fill="none" stroke="#059669" stroke-width="36"/>
+          </svg>
+        `;
+        playSound('revealO');
+      } else {
+        stampBox.className = "lg:col-span-5 bg-white/95 rounded-3xl shadow-2xl border-4 border-rose-400 p-4 flex flex-col items-center justify-center text-center relative overflow-hidden";
+        symbolEl.className = "mega-ox-symbol glow-cross animate-mega-stamp select-none";
+        symbolEl.innerHTML = `
+          <svg viewBox="0 0 200 200" class="w-full h-full" aria-label="叉">
+            <line x1="42" y1="42" x2="158" y2="158" stroke="#e11d48" stroke-width="36" stroke-linecap="round"/>
+            <line x1="158" y1="42" x2="42" y2="158" stroke="#e11d48" stroke-width="36" stroke-linecap="round"/>
+          </svg>
+        `;
+        playSound('revealX');
+      }
+
+      const nextBtnText = document.getElementById('btn-next-text');
+      if (currentQuestionIndex < 8) {
+        nextBtnText.textContent = `前往第 ${q.id + 1} 題 ➔`;
+      } else {
+        nextBtnText.textContent = `前往終極第 10 題 👑 ➔`;
+      }
+
+      launchConfetti(65);
+    }
+
+    function nextQuestion() {
+      playSound('click');
+      if (currentQuestionIndex < QUESTIONS.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion(currentQuestionIndex);
+      }
+    }
+
+    // ==================== 第 10 題終極填空控制 ====================
+    function toggleActualVisibility() {
+      playSound('click');
+      const input = document.getElementById('input-actual-count');
+      const label = document.getElementById('toggle-vis-text');
+      actualInputHidden = !actualInputHidden;
+
+      if (actualInputHidden) {
+        input.type = 'password';
+        label.textContent = '🙈 顯示輸入數字';
+      } else {
+        input.type = 'number';
+        label.textContent = '👁️ 隱藏數字防暴雷';
+      }
+    }
+
+    function revealFinalQ10() {
+      const input = document.getElementById('input-actual-count');
+      const val = parseInt(input.value, 10);
+
+      if (isNaN(val) || val <= 0) {
+        playSound('revealX');
+        showToast('⚠️ 請先輸入今日實際參加的總人數（大於 0 的數字）！');
+        input.focus();
+        return;
+      }
+
+      showScreen('screen-victory');
+      const numEl = document.getElementById('victory-actual-number');
+      numEl.textContent = `${val} 人`;
+      numEl.classList.remove('animate-mega-stamp');
+      void numEl.offsetWidth;
+      numEl.classList.add('animate-mega-stamp');
+
+      playSound('victory');
+      launchConfetti(180);
+    }
+
+    function backToFinalQ10() {
+      playSound('click');
+      showScreen('screen-final-q10');
+    }
+
+    function returnToLobby() {
+      playSound('click');
+      stopCountdown();
+      showScreen('screen-lobby');
+    }
+
+    function resetAndReturnLobby() {
+      playSound('click');
+      stopCountdown();
+      currentQuestionIndex = 0;
+      document.getElementById('input-actual-count').value = '';
+      actualInputHidden = false;
+      document.getElementById('input-actual-count').type = 'number';
+      document.getElementById('toggle-vis-text').textContent = '👁️ 隱藏數字防暴雷';
+      showScreen('screen-lobby');
+    }
+
+    // ==================== 題庫總覽彈窗 ====================
+    function openOverviewModal() {
+      playSound('click');
+      const modal = document.getElementById('modal-overview');
+      const list = document.getElementById('overview-list');
+      list.innerHTML = QUESTIONS.map((q, idx) => {
+        const badgeHtml = q.type === 'fill'
+          ? `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-sm border border-amber-300">👑 終極填空</span>`
+          : q.answer
+            ? `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm border border-emerald-300">⭕ 答案：圈</span>`
+            : `<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-black text-sm border border-rose-300">❌ 答案：叉</span>`;
+
+        return `
+          <div onclick="jumpToQuestion(${idx})" class="cursor-pointer bg-white hover:bg-emerald-50/70 p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm transition flex flex-col gap-2">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div class="flex items-center gap-2">
+                <span class="bg-emerald-700 text-white font-black text-sm px-2.5 py-0.5 rounded-lg">第 ${q.id} 題</span>
+                <span class="font-black text-amber-900 text-base">${q.tag}</span>
+                <span class="text-xs font-bold text-slate-400">${q.stars}</span>
+              </div>
+              ${badgeHtml}
+            </div>
+            <p class="font-bold text-slate-800 text-base md:text-lg leading-relaxed">${q.question}</p>
+            <p class="text-sm text-slate-600 bg-slate-100 px-3 py-2 rounded-xl"><span class="font-black text-amber-800">解析：</span>${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    function closeOverviewModal() {
+      playSound('click');
+      const modal = document.getElementById('modal-overview');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+
+    function jumpToQuestion(index) {
+      closeOverviewModal();
+      currentQuestionIndex = index;
+      renderQuestion(currentQuestionIndex);
+    }
+
+    // ==================== 全域掛載（確保任何預覽環境皆可觸發 onclick） ====================
+    window.startGame = startGame;
+    window.startCountdown = startCountdown;
+    window.revealAnswer = revealAnswer;
+    window.nextQuestion = nextQuestion;
+    window.toggleActualVisibility = toggleActualVisibility;
+    window.revealFinalQ10 = revealFinalQ10;
+    window.backToFinalQ10 = backToFinalQ10;
+    window.returnToLobby = returnToLobby;
+    window.resetAndReturnLobby = resetAndReturnLobby;
+    window.openOverviewModal = openOverviewModal;
+    window.closeOverviewModal = closeOverviewModal;
+    window.jumpToQuestion = jumpToQuestion;
+    window.toggleSound = toggleSound;
+
+    // ==================== 鍵盤快捷鍵支援 ====================
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('modal-overview');
+      const modalOpen = modal && !modal.classList.contains('hidden') && modal.style.display !== 'none';
+      if (modalOpen) {
+        if (e.key === 'Escape') closeOverviewModal();
+        return;
+      }
+
+      const qScreen = document.getElementById('screen-question');
+      const aScreen = document.getElementById('screen-answer');
+      const fScreen = document.getElementById('screen-final-q10');
+
+      const inQuestion = qScreen && qScreen.style.display === 'flex';
+      const inAnswer = aScreen && aScreen.style.display === 'flex';
+      const inFinalQ10 = fScreen && fScreen.style.display === 'flex';
+
+      if (inQuestion && e.code === 'Space') {
+        e.preventDefault();
+        revealAnswer();
+      } else if (inAnswer && (e.code === 'ArrowRight' || e.code === 'Space')) {
+        e.preventDefault();
+        nextQuestion();
+      } else if (inFinalQ10 && e.code === 'Enter') {
+        e.preventDefault();
+        revealFinalQ10();
+      }
+    });
+
+    // 初始化背景螢火蟲與確保初始畫面狀態
+    initFireflies();
+    showScreen('screen-lobby');
+  </script>
+</body>
+</html>
