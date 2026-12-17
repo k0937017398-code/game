@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teach Talk 教聊卡 — 單頁免捲動版</title>
+  
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FDFBF7;
+      background-image: radial-gradient(#E2E0D9 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6) translateY(20px); opacity: 0; }
+      70% { transform: scale(1.05) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes boxShake {
+      0% { transform: rotate(0deg) scale(1.04); }
+      25% { transform: rotate(-4deg) scale(1.04); }
+      50% { transform: rotate(4deg) scale(1.04); }
+      75% { transform: rotate(-4deg) scale(1.04); }
+      100% { transform: rotate(0deg) scale(1.04); }
+    }
+    .animate-box-shake {
+      animation: boxShake 0.45s ease-in-out;
+    }
+
+    @keyframes cardFlipIn {
+      0% { transform: perspective(1000px) rotateY(90deg) scale(0.85); opacity: 0; }
+      100% { transform: perspective(1000px) rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .animate-card-flip {
+      animation: cardFlipIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .deck-box {
+      transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .deck-box:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.05);
+    }
+    .deck-box:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: flex;
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .shadow-blue-500\/50 { --tw-shadow-color: rgb(59 130 246 / 0.4); --tw-shadow: var(--tw-shadow-colored); }
+    .shadow-emerald-500\/50 { --tw-shadow-color: rgb(16 185 129 / 0.4); --tw-shadow: var(--tw-shadow-colored); }
+    .shadow-amber-500\/50 { --tw-shadow-color: rgb(245 158 11 / 0.4); --tw-shadow: var(--tw-shadow-colored); }
+    .shadow-purple-500\/50 { --tw-shadow-color: rgb(168 85 247 / 0.4); --tw-shadow: var(--tw-shadow-colored); }
+    .shadow-rose-500\/50 { --tw-shadow-color: rgb(244 63 94 / 0.4); --tw-shadow: var(--tw-shadow-colored); }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col text-slate-800 selection:bg-amber-200">
+
+  <!-- 頂部緊湊導覽列 -->
+  <header class="shrink-0 z-40 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('wheel')">
+        <div class="bg-gradient-to-br from-amber-400 to-rose-500 w-8 h-8 flex items-center justify-center rounded-lg text-white shadow-sm text-base">
+          💬
+        </div>
+        <div class="hidden sm:block">
+          <h1 class="text-lg font-black tracking-tight text-slate-800 leading-none">
+            TEACH <span class="text-amber-500">TALK</span>
+          </h1>
+          <p class="text-[10px] text-slate-500 font-medium mt-0.5">用對話取代講述・用交流凝聚力量</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+        <button id="tab-wheel" onclick="switchTab('wheel')" class="tab-btn flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-800 shadow-sm cursor-pointer">
+          <span>🎡</span>
+          <span>1. 轉盤</span>
+        </button>
+        <button id="tab-questions" onclick="switchTab('questions')" class="tab-btn flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-500 hover:text-slate-800 cursor-pointer">
+          <span>🗂️</span>
+          <span>2. 問題箱</span>
+        </button>
+        <button id="tab-fate" onclick="switchTab('fate')" class="tab-btn flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-500 hover:text-slate-800 cursor-pointer">
+          <span>✨</span>
+          <span>3. 從容/匆忙</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 min-h-0 flex items-center justify-center px-3 py-3 sm:px-6 sm:py-4 w-full max-w-6xl mx-auto">
+
+    <!-- ==================== 畫面一：純靜態 SVG 類型轉盤 (左右雙欄免捲動) ==================== -->
+    <section id="view-wheel" class="view-section active w-full h-full items-center justify-center">
+      <div class="bg-white px-5 py-5 sm:px-10 sm:py-6 rounded-3xl shadow-xl border border-slate-100 w-full max-w-4xl max-h-full flex flex-col md:flex-row items-center justify-around gap-5 sm:gap-8">
+        
+        <!-- 左側：直接寫死內容的 SVG 轉盤 (100% 保證顯示) -->
+        <div class="relative flex items-center justify-center shrink-0" style="width: min(72vw, 62vh, 420px); height: min(72vw, 62vh, 420px);">
+          <!-- 頂部指針 -->
+          <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 z-20 drop-shadow-md">
+            <svg width="36" height="48" viewBox="0 0 40 60">
+              <path d="M 10 0 L 30 0 L 30 30 L 40 30 L 20 60 L 0 30 L 10 30 Z" 
+                    fill="#FFFFFF" 
+                    stroke="#FBB700" 
+                    stroke-width="3" 
+                    stroke-linejoin="round"/>
+            </svg>
+          </div>
+          
+          <svg id="wheelSvg" viewBox="-260 -260 520 520" class="w-full h-full drop-shadow-xl" style="transform-origin: center center;">
+            <!-- 外圍深紅框 -->
+            <circle cx="0" cy="0" r="225" fill="none" stroke="#A31D24" stroke-width="30" />
+
+            <!-- 六個扇形區塊 (直接寫在 HTML 中，不依賴 JS 生成) -->
+            <!-- 0: 學生輔導類 (0° ~ 60°) -->
+            <path d="M 0 0 L 0 -210 A 210 210 0 0 1 181.87 -105 Z" fill="#4A7740" stroke="#FFFFFF" stroke-width="2.5" />
+            <!-- 1: 同儕支持類 (60° ~ 120°) -->
+            <path d="M 0 0 L 181.87 -105 A 210 210 0 0 1 181.87 105 Z" fill="#ED8634" stroke="#FFFFFF" stroke-width="2.5" />
+            <!-- 2: 教育初心類 (120° ~ 180°) -->
+            <path d="M 0 0 L 181.87 105 A 210 210 0 0 1 0 210 Z" fill="#FBB700" stroke="#FFFFFF" stroke-width="2.5" />
+            <!-- 3: 任意發揮類 (180° ~ 240°) -->
+            <path d="M 0 0 L 0 210 A 210 210 0 0 1 -181.87 105 Z" fill="#70B247" stroke="#FFFFFF" stroke-width="2.5" />
+            <!-- 4: 班級經營類 (240° ~ 300°) -->
+            <path d="M 0 0 L -181.87 105 A 210 210 0 0 1 -181.87 -105 Z" fill="#B25A24" stroke="#FFFFFF" stroke-width="2.5" />
+            <!-- 5: 教學設計類 (300° ~ 360°) -->
+            <path d="M 0 0 L -181.87 -105 A 210 210 0 0 1 0 -210 Z" fill="#A08119" stroke="#FFFFFF" stroke-width="2.5" />
+
+            <!-- 六個區塊的直排文字 -->
+            <!-- 0: 學生輔導類 (rotate 30°) -->
+            <g transform="rotate(30)" fill="#FFFFFF" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="central">
+              <text x="0" y="-175">學</text>
+              <text x="0" y="-145">生</text>
+              <text x="0" y="-115">輔</text>
+              <text x="0" y="-85">導</text>
+              <text x="0" y="-55">類</text>
+            </g>
+            <!-- 1: 同儕支持類 (rotate 90°) -->
+            <g transform="rotate(90)" fill="#FFFFFF" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="central">
+              <text x="0" y="-175">同</text>
+              <text x="0" y="-145">儕</text>
+              <text x="0" y="-115">支</text>
+              <text x="0" y="-85">持</text>
+              <text x="0" y="-55">類</text>
+            </g>
+            <!-- 2: 教育初心類 (rotate 150°) -->
+            <g transform="rotate(150)" fill="#FFFFFF" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="central">
+              <text x="0" y="-175">教</text>
+              <text x="0" y="-145">育</text>
+              <text x="0" y="-115">初</text>
+              <text x="0" y="-85">心</text>
+              <text x="0" y="-55">類</text>
+            </g>
+            <!-- 3: 任意發揮類 (rotate 210°) -->
+            <g transform="rotate(210)" fill="#FFFFFF" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="central">
+              <text x="0" y="-175">任</text>
+              <text x="0" y="-145">意</text>
+              <text x="0" y="-115">發</text>
+              <text x="0" y="-85">揮</text>
+              <text x="0" y="-55">類</text>
+            </g>
+            <!-- 4: 班級經營類 (rotate 270°) -->
+            <g transform="rotate(270)" fill="#FFFFFF" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="central">
+              <text x="0" y="-175">班</text>
+              <text x="0" y="-145">級</text>
+              <text x="0" y="-115">經</text>
+              <text x="0" y="-85">營</text>
+              <text x="0" y="-55">類</text>
+            </g>
+            <!-- 5: 教學設計類 (rotate 330°) -->
+            <g transform="rotate(330)" fill="#FFFFFF" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="central">
+              <text x="0" y="-175">教</text>
+              <text x="0" y="-145">學</text>
+              <text x="0" y="-115">設</text>
+              <text x="0" y="-85">計</text>
+              <text x="0" y="-55">類</text>
+            </g>
+
+            <!-- 內側金色細線 -->
+            <circle cx="0" cy="0" r="212" fill="none" stroke="#FBB700" stroke-width="4" />
+
+            <!-- 12 個外圍白底金邊裝飾圓點 -->
+            <g fill="#FFFFFF" stroke="#FBB700" stroke-width="2.5">
+              <circle cx="0" cy="-225" r="5.5" />
+              <circle cx="112.5" cy="-194.86" r="5.5" />
+              <circle cx="194.86" cy="-112.5" r="5.5" />
+              <circle cx="225" cy="0" r="5.5" />
+              <circle cx="194.86" cy="112.5" r="5.5" />
+              <circle cx="112.5" cy="194.86" r="5.5" />
+              <circle cx="0" cy="225" r="5.5" />
+              <circle cx="-112.5" cy="194.86" r="5.5" />
+              <circle cx="-194.86" cy="112.5" r="5.5" />
+              <circle cx="-225" cy="0" r="5.5" />
+              <circle cx="-194.86" cy="-112.5" r="5.5" />
+              <circle cx="-112.5" cy="-194.86" r="5.5" />
+            </g>
+
+            <!-- 中心白點 -->
+            <circle cx="0" cy="0" r="12" fill="#FFFFFF" stroke="#FBB700" stroke-width="3" />
+          </svg>
+        </div>
+
+        <!-- 右側：標題、控制按鈕、結果 -->
+        <div class="flex flex-col items-center md:items-start text-center md:text-left justify-center gap-4 w-full max-w-xs">
+          <div>
+            <span class="inline-block px-3 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full mb-2">步驟 1</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-snug">教學主題<br class="hidden md:inline">隨機轉盤</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1.5">轉出本回合要分享的問題類型</p>
+          </div>
+
+          <div class="flex gap-3 w-full justify-center md:justify-start">
+            <button id="startBtn" onclick="startSpin()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-6 rounded-full text-base sm:text-lg transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+              開 始
+            </button>
+            <button id="stopBtn" onclick="stopSpin()" disabled class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-6 rounded-full text-base sm:text-lg transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+              停 止
+            </button>
+          </div>
+
+          <div class="w-full min-h-[84px] flex flex-col items-center md:items-start justify-center bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+            <div id="resultText" class="text-xl font-black text-slate-600">
+              準備開始！
+            </div>
+            <div id="wheelActionContainer" class="mt-2.5 hidden w-full"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 畫面二：五種類型問題箱 (單排五格免捲動) ==================== -->
+    <section id="view-questions" class="view-section flex-col items-center justify-center w-full h-full gap-5">
+      <div class="text-center shrink-0">
+        <span class="inline-block px-3 py-0.5 bg-blue-50 text-blue-700 text-xs font-bold rounded-full mb-1">步驟 2</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-800">Teach Talk 問題箱</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊對應類型的問題箱抽卡・分享後可使用「請益卡」交流</p>
+      </div>
+
+      <div id="box-container" class="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5 max-w-5xl"></div>
+
+      <div class="shrink-0 flex flex-wrap justify-center gap-3 mt-1">
+        <button onclick="switchTab('wheel')" class="flex items-center gap-1.5 px-5 py-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
+          🔄 回到轉盤
+        </button>
+        <button onclick="switchTab('fate')" class="flex items-center gap-1.5 px-5 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
+          ✨ 踩到命運格？前往從容/匆忙卡 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面三：從容匆忙命運卡 (彈性高度免捲動) ==================== -->
+    <section id="view-fate" class="view-section flex-col items-center justify-center w-full h-full gap-6">
+      <div class="text-center shrink-0">
+        <span class="inline-block px-3 py-0.5 bg-rose-50 text-rose-700 text-xs font-bold rounded-full mb-1">選用步驟 (依實體板塊觸發)</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-800 tracking-wide">命運抽卡箱</h2>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">若在實體板塊走到對應格子，請選擇抽卡</p>
+      </div>
+
+      <div class="flex flex-row gap-4 sm:gap-10 w-full max-w-3xl justify-center items-center px-2">
+        <button onclick="drawFateCard('positive')" class="deck-box relative flex-1 max-w-[280px] aspect-[4/4.3] max-h-[52vh] rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-600 shadow-xl border-4 border-white flex flex-col items-center justify-center overflow-hidden group focus:outline-none focus:ring-4 focus:ring-emerald-300 cursor-pointer p-3">
+          <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
+          <div class="text-5xl sm:text-7xl mb-3 drop-shadow-md transition-transform group-hover:scale-110 duration-300">🎁</div>
+          <h3 class="text-xl sm:text-3xl font-black text-white drop-shadow-md text-center leading-tight">
+            從從容容<br>游刃有餘
+          </h3>
+          <div class="mt-3 sm:mt-4 bg-white/20 text-white text-[11px] sm:text-sm px-3 py-1 rounded-full font-bold">
+            點擊抽卡 (14張)
+          </div>
+        </button>
+
+        <button onclick="drawFateCard('negative')" class="deck-box relative flex-1 max-w-[280px] aspect-[4/4.3] max-h-[52vh] rounded-3xl bg-gradient-to-br from-orange-400 to-rose-600 shadow-xl border-4 border-white flex flex-col items-center justify-center overflow-hidden group focus:outline-none focus:ring-4 focus:ring-rose-300 cursor-pointer p-3">
+          <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
+          <div class="text-5xl sm:text-7xl mb-3 drop-shadow-md transition-transform group-hover:scale-110 duration-300">📦</div>
+          <h3 class="text-xl sm:text-3xl font-black text-white drop-shadow-md text-center leading-tight">
+            匆匆忙忙<br>連滾帶爬
+          </h3>
+          <div class="mt-3 sm:mt-4 bg-white/20 text-white text-[11px] sm:text-sm px-3 py-1 rounded-full font-bold">
+            點擊抽卡 (14張)
+          </div>
+        </button>
+      </div>
+
+      <div class="shrink-0">
+        <button onclick="switchTab('wheel')" class="flex items-center gap-1.5 px-6 py-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
+          🔄 下一位玩家・回到轉盤
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 彈窗 A：五種類型問題卡片 Modal -->
+  <div id="questionModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeQuestionModal()"></div>
+    <div id="questionCardWrapper" class="relative animate-card-flip w-full max-w-md hidden">
+      <div id="questionCardContent" class="bg-white rounded-3xl shadow-2xl overflow-hidden border-4"></div>
+      <div class="mt-4 flex flex-wrap justify-center gap-2.5">
+        <button onclick="closeQuestionModal()" class="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-md px-4 py-2 rounded-full font-bold text-sm transition-all cursor-pointer">
+          放回箱子
+        </button>
+        <button onclick="goFromQuestionToFate()" class="bg-amber-500 hover:bg-amber-400 text-white px-4 py-2 rounded-full font-bold text-sm shadow-lg transition-all cursor-pointer">
+          ✨ 去抽從容/匆忙卡
+        </button>
+        <button onclick="goFromQuestionToWheel()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-full font-bold text-sm shadow-lg transition-all cursor-pointer">
+          🔄 下一位 (回轉盤)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 B：從容匆忙命運卡 Modal -->
+  <div id="fateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeFateModal()"></div>
+    <div id="fateCardContent" class="relative bg-white rounded-3xl w-full max-w-sm md:max-w-md p-7 shadow-2xl border-8 flex flex-col items-center text-center">
+      <div id="fateCardTypeLabel" class="absolute -top-5 px-5 py-1.5 rounded-full text-white font-black text-base shadow-lg"></div>
+      <div id="fateCardIcon" class="text-7xl my-4 drop-shadow-lg">✨</div>
+      <p id="fateCardText" class="text-xl font-bold text-slate-800 mb-6 leading-relaxed"></p>
+      <div id="fateCardAction" class="w-full py-3.5 rounded-xl text-xl font-black flex items-center justify-center gap-2 shadow-inner"></div>
+      <div class="mt-6 flex items-center gap-4">
+        <button onclick="closeFateModal()" class="text-slate-500 hover:text-slate-800 font-bold underline decoration-2 underline-offset-4 transition-colors cursor-pointer">
+          收起卡片
+        </button>
+        <button onclick="closeFateModal(); switchTab('wheel');" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md transition-all cursor-pointer">
+          下一位玩家
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="drawSound" src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3" preload="auto"></audio>
+
+  <script>
+    // ==================== 1. 分頁切換 ====================
+    function switchTab(tabName) {
+      const views = ['wheel', 'questions', 'fate'];
+      views.forEach(v => {
+        const section = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`tab-${v}`);
+        if (v === tabName) {
+          section.classList.add('active');
+          btn.className = 'tab-btn flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-800 shadow-sm cursor-pointer';
+        } else {
+          section.classList.remove('active');
+          btn.className = 'tab-btn flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-500 hover:text-slate-800 cursor-pointer';
+        }
+      });
+    }
+
+    // ==================== 2. 資料定義 ====================
+    const sectors = [
+      { id: 'counseling', label: '學生輔導類', color: '#4A7740' },
+      { id: 'support', label: '同儕支持類', color: '#ED8634' },
+      { id: 'aspiration', label: '教育初心類', color: '#FBB700' },
+      { id: 'any', label: '任意發揮類', color: '#70B247' },
+      { id: 'management', label: '班級經營類', color: '#B25A24' },
+      { id: 'teaching', label: '教學設計類', color: '#A08119' }
+    ];
+
+    const categoriesData = [
+      {
+        id: 'management',
+        name: '班級經營類',
+        emoji: '👥',
+        color: 'from-blue-400 to-blue-600',
+        bgPattern: "data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='3' cy='3' r='3' fill='%23ffffff' fill-opacity='0.25'/%3E%3C/svg%3E",
+        bgColor: 'bg-blue-500',
+        textColor: 'text-blue-600',
+        borderColor: 'border-blue-600',
+        shadow: 'shadow-blue-500/50',
+        questions: [
+          "你覺得維持班級秩序最有效的方法是什麼？",
+          "面對學生吵鬧不聽話時，你通常怎麼處理？",
+          "有沒有哪次班級氣氛特別好的經驗？是怎麼做到的？",
+          "你如何讓學生在班上感受到歸屬感？",
+          "班級幹部制度中，你最重視哪一項功能？",
+          "曾經有學生之間的衝突讓你印象深刻嗎？你怎麼化解？",
+          "你如何處理「少數影響多數」的學生問題？",
+          "你用過最特別或最有效的獎懲方式是什麼？",
+          "面對一個整體表現低落的班級，你會從哪裡開始改善？",
+          "如果你能給新班導一個建議，會是什麼？"
+        ]
+      },
+      {
+        id: 'teaching',
+        name: '教學設計類',
+        emoji: '📖',
+        color: 'from-emerald-400 to-emerald-600',
+        bgPattern: "data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40' fill='%23ffffff' fill-opacity='0.2' fill-rule='evenodd'/%3E%3C/svg%3E",
+        bgColor: 'bg-emerald-500',
+        textColor: 'text-emerald-600',
+        borderColor: 'border-emerald-600',
+        shadow: 'shadow-emerald-500/50',
+        questions: [
+          "你最喜歡教哪個單元？為什麼？",
+          "你覺得「讓學生有學習動機」最關鍵的因素是什麼？",
+          "如果學生的程度差異很大，你會怎麼設計課程？",
+          "有沒有哪堂課讓你覺得「今天真的教得很好」？",
+          "你會怎麼面對學生對科目的「天生抗拒」？",
+          "你最近一次調整教學方法的契機是什麼？",
+          "你最希望學生從你的課中學到什麼？",
+          "你覺得「好老師」的課堂應該有什麼特質？",
+          "有沒有哪位老師的教學方式，讓你受到啟發？",
+          "如果有機會重新設計課程，你最想加入什麼元素？"
+        ]
+      },
+      {
+        id: 'counseling',
+        name: '學生輔導類',
+        emoji: '💛',
+        color: 'from-amber-400 to-amber-600',
+        bgPattern: "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 0l12 12-12 12L0 12z' fill='%23ffffff' fill-opacity='0.15' fill-rule='evenodd'/%3E%3C/svg%3E",
+        bgColor: 'bg-amber-500',
+        textColor: 'text-amber-600',
+        borderColor: 'border-amber-600',
+        shadow: 'shadow-amber-500/50',
+        questions: [
+          "你曾遇過最棘手的學生狀況是什麼？",
+          "你會如何與叛逆期的學生建立信任？",
+          "學生哭了或情緒失控時，你會怎麼安撫？",
+          "你如何面對「學生說謊」的情況？",
+          "當學生間發生排擠或霸凌事件時，你的第一步是什麼？",
+          "你怎麼幫助學習動機低落的學生？",
+          "你會怎麼處理家長對孩子過度保護或干預？",
+          "當學生犯錯但又不願承認時，你會怎麼引導？",
+          "你有沒有曾經被學生「感動」或「改變」的經驗？",
+          "面對學生的不禮貌或頂嘴，你的原則是什麼？"
+        ]
+      },
+      {
+        id: 'support',
+        name: '同儕支持類',
+        emoji: '🤝',
+        color: 'from-purple-400 to-purple-600',
+        bgPattern: "data:image/svg+xml,%3Csvg width='30' height='30' viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M13 13H0v4h13v13h4V17h13v-4H17V0h-4v13z' fill='%23ffffff' fill-opacity='0.15' fill-rule='evenodd'/%3E%3C/svg%3E",
+        bgColor: 'bg-purple-500',
+        textColor: 'text-purple-600',
+        borderColor: 'border-purple-600',
+        shadow: 'shadow-purple-500/50',
+        questions: [
+          "你最欣賞哪位同事？為什麼？",
+          "你覺得和同事合作最困難的地方在哪裡？",
+          "當你遇到教學低潮時，誰會是你第一個想找的人？",
+          "你會怎麼鼓勵一位情緒低落的同事？",
+          "曾有同事給過你重要的提醒或建議嗎？",
+          "你如何平衡工作與生活？",
+          "面對倦怠感時，你會如何讓自己重新充電？",
+          "有沒有一次你主動幫助別的老師而印象深刻？",
+          "你希望未來在教師專業上有什麼突破？",
+          "如果給新進老師一句鼓勵的話，你會說什麼？"
+        ]
+      },
+      {
+        id: 'aspiration',
+        name: '教育初心類',
+        emoji: '✨',
+        color: 'from-rose-400 to-rose-600',
+        bgPattern: "data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M15 21.3l-1.4-1.3C8.8 15.6 5 12.2 5 8.5 5 5.4 7.4 3 10.5 3c1.7 0 3.4.8 4.5 2.1C16.1 3.8 17.8 3 19.5 3 22.6 3 25 5.4 25 8.5c0 3.7-3.8 7.1-8.6 11.5L15 21.3z' fill='%23ffffff' fill-opacity='0.2'/%3E%3C/svg%3E",
+        bgColor: 'bg-rose-500',
+        textColor: 'text-rose-600',
+        borderColor: 'border-rose-600',
+        shadow: 'shadow-rose-500/50',
+        questions: [
+          "你為什麼會選擇成為老師？",
+          "有哪一刻讓你再次感受到「當老師真好」？",
+          "你理想中的教育現場是什麼樣子？",
+          "面對教師逃離潮，你的想法是什麼？",
+          "你認為「教育的幸福」是什麼？",
+          "你怎麼面對理想與現實的落差？",
+          "如果可以重來一次，你還會選擇當老師嗎？",
+          "你希望自己退休前能完成什麼教育夢？",
+          "在你的教學生涯中，最想感謝的是誰？",
+          "你會用哪一句話，送給站在教育第一線的老師(或自己)？"
+        ]
+      }
+    ];
+
+    const positiveDeck = [
+      { text: "上了一堂學生熱烈回應的課，感覺超順！", action: "➡️ 前進 2 格", icon: "✨" },
+      { text: "被學生一句「老師我懂你」融化。", action: "➡️ 前進 3 格", icon: "🥰" },
+      { text: "同事在走廊對你微笑點頭，說了聲「一起努力」。", action: "➡️ 前進 1 格", icon: "🤝" },
+      { text: "家長說：「謝謝老師，孩子變得更有責任感。」", action: "➡️ 前進 2 格", icon: "💌" },
+      { text: "成功運用了新教學法，學生超投入！", action: "➡️ 前進 3 格", icon: "💡" },
+      { text: "午休時間喝到一杯剛好溫度的咖啡 ☕", action: "🔄 再抽一張卡", icon: "☕" },
+      { text: "下課時學生說：「老師，今天的課好好玩！」", action: "➡️ 前進 3 格", icon: "🥳" },
+      { text: "成功安撫了情緒激動的學生。", action: "➡️ 前進 2 格", icon: "🧘" },
+      { text: "班上有學生主動幫忙照顧同學，讓你感到欣慰。", action: "➡️ 前進 1 格", icon: "💖" },
+      { text: "同事傾聽你的困擾，給你超實用建議。", action: "➡️ 前進 2 格", icon: "👂" },
+      { text: "校務工作提前完成，今天準時下班！", action: "➡️ 前進 3 格", icon: "🏃‍♂️" },
+      { text: "你順利解決了一件棘手的學生衝突。", action: "➡️ 前進 2 格", icon: "🕊️" },
+      { text: "一整天平靜順心，沒有突發事件。", action: "➡️ 前進 1 格", icon: "🍃" },
+      { text: "同時發生幾件突發事件，急需連絡家長，但是內心保持穩定。", action: "➡️ 前進 2 格", icon: "⚓" }
+    ];
+
+    const negativeDeck = [
+      { text: "學生上課滑手機被你抓包，氣氛凝結。", action: "⬅️ 後退 2 格", icon: "📱" },
+      { text: "改完一疊考卷，發現還有另一疊。", action: "⬅️ 後退 1 格", icon: "📝" },
+      { text: "教具壞掉、電腦當機，課堂亂成一團。", action: "⬅️ 後退 3 格", icon: "💻" },
+      { text: "班級群組家長訊息連環爆。😵", action: "⏸️ 暫停一回合", icon: "💬" },
+      { text: "學生吵架，你被迫成為調解員。", action: "⬅️ 後退 2 格", icon: "🥊" },
+      { text: "一早進教室發現掃地沒掃。", action: "⬅️ 後退 1 格", icon: "🧹" },
+      { text: "學生忘記帶作業，還理直氣壯。", action: "⬅️ 後退 2 格", icon: "🤷‍♂️" },
+      { text: "午餐時不小心打翻湯，全身濕。", action: "⬅️ 後退 1 格", icon: "🍲" },
+      { text: "上課鐘響，學生吵吵鬧鬧，還要求吃早餐。", action: "⬅️ 後退 3 格", icon: "🥪" },
+      { text: "學生突發身體不適，你緊急處理。", action: "⬅️ 後退 1 格", icon: "🚑" },
+      { text: "家長投訴誤會你，花了好幾天才澄清。", action: "🔄 再抽一張卡", icon: "🤦" },
+      { text: "忙到忘了吃午餐，下午頭暈目眩。", action: "⬅️ 後退 2 格", icon: "😵‍💫" },
+      { text: "下課被學生團團圍住問問題，連喝水時間都沒有。", action: "⬅️ 後退 1 格", icon: "🗣️" },
+      { text: "一整天課連著好幾節，又被要求去開獎懲會。", action: "⏸️ 暫停 1 回合", icon: "⏳" }
+    ];
+
+    // ==================== 3. 轉盤旋轉控制 ====================
+    let currentDeg = 0;
+    let spinSpeed = 0;
+    let isSpinning = false;
+    let isStopping = false;
+    let friction = 0.985;
+    let rafId = null;
+
+    function updateWheelLoop() {
+      if (!isSpinning) return;
+      if (!isStopping) {
+        spinSpeed += (18 - spinSpeed) * 0.08;
+      } else {
+        spinSpeed *= friction;
+        if (spinSpeed < 0.08) {
+          spinSpeed = 0;
+          isSpinning = false;
+          isStopping = false;
+          showWheelResult();
+          document.getElementById('startBtn').disabled = false;
+          document.getElementById('stopBtn').disabled = true;
+          return;
+        }
+      }
+      currentDeg += spinSpeed;
+      document.getElementById('wheelSvg').style.transform = `rotate(${currentDeg}deg)`;
+      rafId = requestAnimationFrame(updateWheelLoop);
+    }
+
+    function startSpin() {
+      if (isSpinning) return;
+      isSpinning = true;
+      isStopping = false;
+      document.getElementById('startBtn').disabled = true;
+      document.getElementById('stopBtn').disabled = false;
+      const resultText = document.getElementById('resultText');
+      resultText.textContent = '轉動中...';
+      resultText.style.color = '#64748b';
+      resultText.classList.remove('animate-pop-in');
+      document.getElementById('wheelActionContainer').classList.add('hidden');
+      rafId = requestAnimationFrame(updateWheelLoop);
+    }
+
+    function stopSpin() {
+      if (!isSpinning || isStopping) return;
+      isStopping = true;
+      friction = 0.978 + Math.random() * 0.01;
+      document.getElementById('stopBtn').disabled = true;
+    }
+
+    function showWheelResult() {
+      const normalized = ((360 - (currentDeg % 360)) % 360 + 360) % 360;
+      const index = Math.floor(normalized / (360 / sectors.length));
+      const winner = sectors[index];
+
+      const resultText = document.getElementById('resultText');
+      resultText.textContent = `🎉 抽中：${winner.label}！`;
+      resultText.style.color = winner.color;
+      resultText.classList.remove('animate-pop-in');
+      void resultText.offsetWidth;
+      resultText.classList.add('animate-pop-in');
+
+      const actionContainer = document.getElementById('wheelActionContainer');
+      actionContainer.classList.remove('hidden');
+      if (winner.id === 'any') {
+        actionContainer.innerHTML = `
+          <button onclick="switchTab('questions')" class="w-full animate-pop-in bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-full text-sm shadow-md transition-all hover:scale-[1.02] cursor-pointer">
+            自由選擇任一問題箱 →
+          </button>`;
+      } else {
+        actionContainer.innerHTML = `
+          <button onclick="jumpAndDraw('${winner.id}')" style="background-color: ${winner.color};" class="w-full animate-pop-in text-white font-bold px-4 py-2.5 rounded-full text-sm shadow-md transition-all hover:scale-[1.02] cursor-pointer">
+            抽出【${winner.label}】題目 →
+          </button>`;
+      }
+    }
+
+    function jumpAndDraw(categoryId) {
+      switchTab('questions');
+      setTimeout(() => handleDrawQuestion(categoryId), 200);
+    }
+
+    // ==================== 4. 問題箱與抽卡 ====================
+    let isBoxAnimating = false;
+
+    function playDrawSound() {
+      try {
+        const audio = document.getElementById('drawSound');
+        audio.currentTime = 0;
+        audio.volume = 0.4;
+        audio.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    function renderBoxes() {
+      const boxContainer = document.getElementById('box-container');
+      let html = '';
+      categoriesData.forEach(category => {
+        html += `
+          <div
+            id="box-${category.id}"
+            onclick="handleDrawQuestion('${category.id}')"
+            class="group relative h-36 sm:h-48 lg:h-56 rounded-3xl cursor-pointer bg-gradient-to-br ${category.color} ${category.shadow} shadow-lg flex flex-col items-center justify-center overflow-hidden transform transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-2xl hover:scale-[1.03] border border-white/30"
+          >
+            <div class="absolute inset-0 opacity-80 mix-blend-overlay transition-transform duration-700 group-hover:scale-110" style="background-image: url('${category.bgPattern}');"></div>
+            <div class="absolute top-0 left-0 w-full h-10 bg-gradient-to-b from-white/40 to-transparent flex justify-center pt-3">
+              <div class="w-12 h-1 bg-white/60 rounded-full shadow-sm"></div>
+            </div>
+            <div class="relative z-10 bg-white/25 w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center rounded-2xl mb-2 backdrop-blur-md shadow-md border border-white/40 transform transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110 text-2xl sm:text-3xl">
+              ${category.emoji}
+            </div>
+            <h3 class="relative z-10 text-base sm:text-xl font-extrabold text-white tracking-wider drop-shadow-md">
+              ${category.name}
+            </h3>
+            <div class="mt-2 z-10 flex items-center gap-1 text-white/95 text-[11px] font-bold bg-black/25 px-3 py-0.5 rounded-full border border-white/30 backdrop-blur-md">
+              📦 10 張
+            </div>
+          </div>`;
+      });
+      boxContainer.innerHTML = html;
+    }
+
+    function handleDrawQuestion(categoryId) {
+      if (isBoxAnimating) return;
+      isBoxAnimating = true;
+      playDrawSound();
+      const category = categoriesData.find(c => c.id === categoryId);
+      const boxElement = document.getElementById(`box-${categoryId}`);
+      if (boxElement) boxElement.classList.add('animate-box-shake');
+
+      setTimeout(() => {
+        if (boxElement) boxElement.classList.remove('animate-box-shake');
+        const qText = category.questions[Math.floor(Math.random() * category.questions.length)];
+        showQuestionModal(category, qText);
+        isBoxAnimating = false;
+      }, 450);
+    }
+
+    function showQuestionModal(category, qText) {
+      const modal = document.getElementById('questionModal');
+      const cardContent = document.getElementById('questionCardContent');
+      const cardWrapper = document.getElementById('questionCardWrapper');
+
+      cardContent.className = `bg-white rounded-3xl shadow-2xl overflow-hidden border-4 ${category.borderColor}`;
+      cardContent.innerHTML = `
+        <div class="${category.bgColor} px-6 py-3.5 flex justify-between items-center relative overflow-hidden">
+          <h3 class="relative z-10 text-lg font-bold text-white flex items-center gap-2">
+            <span>${category.emoji}</span> ${category.name}
+          </h3>
+          <button onclick="closeQuestionModal()" class="relative z-10 text-white hover:bg-white/20 w-8 h-8 flex items-center justify-center rounded-full transition-colors cursor-pointer font-bold text-lg">
+            ✕
+          </button>
+        </div>
+        <div class="px-6 py-10 flex flex-col items-center text-center">
+          <div class="${category.textColor} bg-slate-50 w-20 h-20 flex items-center justify-center rounded-full shadow-inner mb-6 text-4xl">
+            ${category.emoji}
+          </div>
+          <p class="text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed">${qText}</p>
+        </div>
+        <div class="bg-slate-50 px-6 py-3 border-t border-slate-100 flex justify-center">
+          <p class="text-xs text-slate-400 font-bold tracking-widest">TEACH TALK CARD</p>
+        </div>`;
+      modal.classList.remove('hidden');
+      cardWrapper.classList.remove('hidden');
+    }
+
+    function closeQuestionModal() {
+      document.getElementById('questionModal').classList.add('hidden');
+      document.getElementById('questionCardWrapper').classList.add('hidden');
+    }
+
+    function goFromQuestionToFate() {
+      closeQuestionModal();
+      switchTab('fate');
+    }
+
+    function goFromQuestionToWheel() {
+      closeQuestionModal();
+      switchTab('wheel');
+    }
+
+    // ==================== 5. 從容匆忙抽卡 ====================
+    function drawFateCard(type) {
+      playDrawSound();
+      const modal = document.getElementById('fateModal');
+      const cardContent = document.getElementById('fateCardContent');
+      const deck = type === 'positive' ? positiveDeck : negativeDeck;
+      const theme = type === 'positive'
+        ? { title: "從從容容 游刃有餘", borderColor: "border-teal-400", labelBg: "bg-teal-500", actionBg: "bg-teal-50", actionText: "text-teal-700" }
+        : { title: "匆匆忙忙 連滾帶爬", borderColor: "border-rose-400", labelBg: "bg-rose-500", actionBg: "bg-rose-50", actionText: "text-rose-700" };
+
+      const cardData = deck[Math.floor(Math.random() * deck.length)];
+      document.getElementById('fateCardTypeLabel').textContent = theme.title;
+      document.getElementById('fateCardIcon').textContent = cardData.icon;
+      document.getElementById('fateCardText').textContent = cardData.text;
+      document.getElementById('fateCardAction').textContent = cardData.action;
+
+      cardContent.className = `relative bg-white rounded-3xl w-full max-w-sm md:max-w-md p-7 shadow-2xl border-8 flex flex-col items-center text-center animate-pop-in ${theme.borderColor}`;
+      document.getElementById('fateCardTypeLabel').className = `absolute -top-5 px-5 py-1.5 rounded-full text-white font-black text-base shadow-lg ${theme.labelBg}`;
+      document.getElementById('fateCardAction').className = `w-full py-3.5 rounded-xl text-xl font-black flex items-center justify-center gap-2 shadow-inner ${theme.actionBg} ${theme.actionText}`;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      cardContent.style.animation = 'none';
+      void cardContent.offsetHeight;
+      cardContent.style.animation = null;
+    }
+
+    function closeFateModal() {
+      const modal = document.getElementById('fateModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== 6. 初始化問題箱 ====================
+    renderBoxes();
+  </script>
+</body>
+</html>
