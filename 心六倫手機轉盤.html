@@ -1,0 +1,196 @@
+html_content = '''<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>巧轉心六倫</title>
+  <!-- 引入 Tailwind CSS 進行樣式設定 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+    @keyframes pop-in {
+      0% { transform: scale(0.85); opacity: 0; }
+      60% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: pop-in 0.3s ease-out forwards;
+    }
+    body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+  </style>
+</head>
+<body class="bg-stone-100 font-sans text-stone-800 min-h-[100dvh] flex flex-col select-none">
+
+  <!-- 精簡標題區（手機一屏完整呈現） -->
+  <header class="py-3.5 px-4 bg-gradient-to-r from-stone-800 via-stone-700 to-stone-900 text-stone-100 text-center shadow-md shrink-0">
+    <h1 class="text-xl sm:text-2xl font-serif tracking-widest">✨ 巧轉心六倫 ✨</h1>
+    <p class="text-stone-300 text-xs sm:text-sm font-medium mt-0.5 tracking-widest">心六倫雙轉盤</p>
+  </header>
+
+  <!-- 轉盤主體區：垂直置中、單屏無需捲動 -->
+  <main class="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 w-full max-w-2xl mx-auto">
+    <div class="w-full bg-white px-3 py-5 sm:p-8 rounded-2xl shadow-lg border border-stone-200 flex flex-col items-center gap-5 sm:gap-6">
+
+      <!-- 雙轉盤：手機版直接左右並排，一眼同時看兩盤 -->
+      <div class="grid grid-cols-2 gap-3 sm:gap-8 w-full justify-items-center">
+
+        <!-- 左轉盤 -->
+        <div class="flex flex-col items-center gap-3 w-full">
+          <h2 class="text-stone-700 font-serif tracking-widest text-sm sm:text-lg font-bold">左盤</h2>
+          <div id="spinner-left-container" class="relative w-[148px] h-[148px] min-[400px]:w-[164px] min-[400px]:h-[164px] sm:w-52 sm:h-52 rounded-full border-4 border-stone-300 shadow-lg overflow-hidden flex items-center justify-center box-border">
+            <!-- 轉盤內容由 JS 生成 -->
+            <div id="pointer-left" class="absolute z-20 w-1.5 h-[22%] bottom-1/2 origin-bottom transition-transform duration-[2000ms] ease-[cubic-bezier(0.25,0.1,0.15,1)] flex justify-center" style="transform: rotate(0deg)">
+              <div class="w-full h-full bg-amber-600 rounded-t-full shadow-[0_2px_4px_rgba(0,0,0,0.3)]"></div>
+              <div class="absolute bottom-0 translate-y-1/2 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-stone-700 text-stone-100 border-2 border-stone-300 shadow-md flex items-center justify-center text-[11px] sm:text-sm font-serif font-bold tracking-tight whitespace-nowrap">倫理</div>
+            </div>
+          </div>
+          <div id="result-left" class="h-9 flex items-center justify-center px-3 rounded-full bg-stone-50 border border-stone-200 text-stone-500 font-serif font-bold text-sm sm:text-base w-full max-w-[136px]">
+            尚未轉動
+          </div>
+          <button id="btn-left" onclick="handleSpin('left')" class="touch-manipulation py-2.5 px-3 rounded-full text-sm font-bold tracking-widest transition-all shadow-sm w-full max-w-[136px] bg-stone-800 text-white active:scale-95">
+            轉動左盤
+          </button>
+        </div>
+
+        <!-- 右轉盤 -->
+        <div class="flex flex-col items-center gap-3 w-full">
+          <h2 class="text-stone-700 font-serif tracking-widest text-sm sm:text-lg font-bold">右盤</h2>
+          <div id="spinner-right-container" class="relative w-[148px] h-[148px] min-[400px]:w-[164px] min-[400px]:h-[164px] sm:w-52 sm:h-52 rounded-full border-4 border-stone-300 shadow-lg overflow-hidden flex items-center justify-center box-border">
+            <!-- 轉盤內容由 JS 生成 -->
+            <div id="pointer-right" class="absolute z-20 w-1.5 h-[22%] bottom-1/2 origin-bottom transition-transform duration-[2000ms] ease-[cubic-bezier(0.25,0.1,0.15,1)] flex justify-center" style="transform: rotate(0deg)">
+              <div class="w-full h-full bg-amber-600 rounded-t-full shadow-[0_2px_4px_rgba(0,0,0,0.3)]"></div>
+              <div class="absolute bottom-0 translate-y-1/2 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-stone-700 text-stone-100 border-2 border-stone-300 shadow-md flex items-center justify-center text-[11px] sm:text-sm font-serif font-bold tracking-tight whitespace-nowrap">倫理</div>
+            </div>
+          </div>
+          <div id="result-right" class="h-9 flex items-center justify-center px-3 rounded-full bg-stone-50 border border-stone-200 text-stone-500 font-serif font-bold text-sm sm:text-base w-full max-w-[136px]">
+            尚未轉動
+          </div>
+          <button id="btn-right" onclick="handleSpin('right')" class="touch-manipulation py-2.5 px-3 rounded-full text-sm font-bold tracking-widest transition-all shadow-sm w-full max-w-[136px] bg-stone-800 text-white active:scale-95">
+            轉動右盤
+          </button>
+        </div>
+
+      </div>
+
+      <!-- 一鍵同時轉動大按鈕（方便手機單手拇指操作） -->
+      <div class="w-full border-t border-stone-100 pt-4 flex justify-center">
+        <button id="btn-both" onclick="handleSpinBoth()" class="touch-manipulation py-3.5 px-6 rounded-full text-base sm:text-lg font-bold tracking-widest transition-all shadow-md w-full bg-amber-600 text-white active:scale-95">
+          🎡 同時轉動兩盤
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const TERMS = ['家庭', '生活', '校園', '自然', '職場', '族群'];
+    const MACARON_COLORS = ['#FFB3BA', '#FFDFBA', '#FFFFBA', '#BAFFC9', '#BAE1FF', '#E8BAFF'];
+
+    const state = {
+      left: { rot: 0, spinning: false },
+      right: { rot: 0, spinning: false }
+    };
+
+    function initSpinners() {
+      const bgStyle = `conic-gradient(from -30deg, 
+        ${MACARON_COLORS[0]} 0 60deg, ${MACARON_COLORS[1]} 60deg 120deg, 
+        ${MACARON_COLORS[2]} 120deg 180deg, ${MACARON_COLORS[3]} 180deg 240deg, 
+        ${MACARON_COLORS[4]} 240deg 300deg, ${MACARON_COLORS[5]} 300deg 360deg)`;
+
+      ['spinner-left-container', 'spinner-right-container'].forEach(id => {
+        const container = document.getElementById(id);
+        container.style.background = bgStyle;
+
+        TERMS.forEach((term, index) => {
+          const angle = index * 60;
+          const sliceHTML = `
+            <div class="absolute w-full h-full flex items-start justify-center pt-2 sm:pt-3" style="transform: rotate(${angle}deg)">
+              <span class="text-stone-800 font-bold font-serif text-sm sm:text-lg transform rotate-0 drop-shadow-sm vertical-text leading-none">
+                ${term}
+              </span>
+              <div class="absolute top-0 w-[1.5px] h-1/2 bg-white/60 transform -rotate-[30deg] origin-bottom"></div>
+            </div>
+          `;
+          container.insertAdjacentHTML('afterbegin', sliceHTML);
+        });
+      });
+    }
+
+    function updateButtons() {
+      const btnLeft = document.getElementById('btn-left');
+      const btnRight = document.getElementById('btn-right');
+      const btnBoth = document.getElementById('btn-both');
+
+      if (state.left.spinning) {
+        btnLeft.disabled = true;
+        btnLeft.innerText = '旋轉中...';
+        btnLeft.className = 'touch-manipulation py-2.5 px-3 rounded-full text-sm font-bold tracking-widest transition-all shadow-sm w-full max-w-[136px] bg-amber-100 text-amber-700 cursor-wait';
+      } else {
+        btnLeft.disabled = false;
+        btnLeft.innerText = '轉動左盤';
+        btnLeft.className = 'touch-manipulation py-2.5 px-3 rounded-full text-sm font-bold tracking-widest transition-all shadow-sm w-full max-w-[136px] bg-stone-800 text-white active:scale-95';
+      }
+
+      if (state.right.spinning) {
+        btnRight.disabled = true;
+        btnRight.innerText = '旋轉中...';
+        btnRight.className = 'touch-manipulation py-2.5 px-3 rounded-full text-sm font-bold tracking-widest transition-all shadow-sm w-full max-w-[136px] bg-amber-100 text-amber-700 cursor-wait';
+      } else {
+        btnRight.disabled = false;
+        btnRight.innerText = '轉動右盤';
+        btnRight.className = 'touch-manipulation py-2.5 px-3 rounded-full text-sm font-bold tracking-widest transition-all shadow-sm w-full max-w-[136px] bg-stone-800 text-white active:scale-95';
+      }
+
+      if (state.left.spinning || state.right.spinning) {
+        btnBoth.disabled = true;
+        btnBoth.className = 'touch-manipulation py-3.5 px-6 rounded-full text-base sm:text-lg font-bold tracking-widest transition-all shadow-md w-full bg-stone-200 text-stone-400 cursor-not-allowed';
+      } else {
+        btnBoth.disabled = false;
+        btnBoth.className = 'touch-manipulation py-3.5 px-6 rounded-full text-base sm:text-lg font-bold tracking-widest transition-all shadow-md w-full bg-amber-600 text-white active:scale-95';
+      }
+    }
+
+    function handleSpin(side) {
+      if (state[side].spinning) return;
+      state[side].spinning = true;
+      updateButtons();
+
+      const resultEl = document.getElementById(`result-${side}`);
+      resultEl.innerText = '抽籤中...';
+      resultEl.className = 'h-9 flex items-center justify-center px-3 rounded-full bg-amber-50 border border-amber-300 text-amber-700 font-serif font-bold text-sm sm:text-base w-full max-w-[136px]';
+
+      const result = Math.floor(Math.random() * 6);
+      state[side].rot = state[side].rot + 1800 + (result * 60) - (state[side].rot % 360);
+      document.getElementById(`pointer-${side}`).style.transform = `rotate(${state[side].rot}deg)`;
+
+      setTimeout(() => {
+        state[side].spinning = false;
+        resultEl.innerText = `${TERMS[result]}倫理`;
+        resultEl.className = 'h-9 flex items-center justify-center px-3 rounded-full bg-amber-100 border-2 border-amber-400 text-stone-800 font-serif font-bold text-sm sm:text-base w-full max-w-[136px] shadow-sm pop-in';
+        updateButtons();
+      }, 2000);
+    }
+
+    function handleSpinBoth() {
+      if (state.left.spinning || state.right.spinning) return;
+      handleSpin('left');
+      handleSpin('right');
+    }
+
+    window.onload = () => {
+      initSpinners();
+    };
+  </script>
+</body>
+</html>'''
+
+with open('巧轉心六倫-雙轉盤-手機版.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print("Mobile-optimized dual spinner saved successfully.")
